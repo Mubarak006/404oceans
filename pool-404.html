@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pool 404</title>
+<meta name="claude:search" content="A 404 error page that looks like a swimming pool. Tap or move across the water to make ripples, and tap the floating glassy 404 to make it splash. A simple water effect demo for a page not found screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;--top:#62d6f7;--low:#1460bd;--ink:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--top),var(--low));color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;box-sizing:border-box;pointer-events:none}
+button{pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:24px}
+.num{display:flex;gap:clamp(8px,2vw,24px)}
+.num svg{display:block;width:clamp(84px,17vw,190px);overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(4px 18px 12px rgba(0,45,120,.45));animation:bob 3s ease-in-out infinite alternate}
+.num button:nth-child(2) svg{animation-delay:-1s}.num button:nth-child(3) svg{animation-delay:-2s}
+.b{stroke:#79f3fb;stroke-width:24}.i{stroke:#9ffcff;stroke-width:13}.g{stroke:#fff;stroke-width:4;opacity:.85}
+.drop{position:fixed;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#a5fbff 24%,rgba(90,220,245,.55) 62%,#d5ffff 100%);box-shadow:3px 10px 12px rgba(0,45,120,.35)}
+@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+h1{margin:12px 0 4px;font-size:clamp(24px,5vw,36px);line-height:1.15}
+p{margin:0;max-width:34ch}
+.home{margin-top:28px;padding:13px 26px;border-radius:99px;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 1px #fff,0 14px 26px -14px #013;backdrop-filter:blur(12px);font-weight:600}
+@media (prefers-reduced-motion:reduce){.num svg{animation:none}}
+@media (max-width:600px){.num svg{width:27vw}.num{gap:3vw}p{font-size:15px}}
+@media (max-height:500px){.num svg{width:min(17vw,26vh)}h1{font-size:22px;margin-top:4px}p{font-size:13px;max-width:48ch}.home{margin-top:10px;padding:8px 20px}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+  <div class="num"><button aria-label="Burst the four"><svg viewBox="0 0 100 140"><path class="b" d="M68 126V14L14 94H88"/><path class="i" d="M68 126V14L14 94H88"/><path class="g" d="M64 24L26 80"/></svg></button><button aria-label="Burst the zero"><svg viewBox="0 0 100 140"><path class="b" d="M50 14C24 14 16 40 16 70S24 126 50 126S84 100 84 70S76 14 50 14Z"/><path class="i" d="M50 14C24 14 16 40 16 70S24 126 50 126S84 100 84 70S76 14 50 14Z"/><path class="g" d="M24 50C27 30 34 22 44 19"/></svg></button><button aria-label="Burst the four"><svg viewBox="0 0 100 140"><path class="b" d="M68 126V14L14 94H88"/><path class="i" d="M68 126V14L14 94H88"/><path class="g" d="M64 24L26 80"/></svg></button></div>
+  <h1>This page evaporated</h1>
+  <p>The page you’re looking for slipped under the surface. Touch the water while you’re here.</p>
+  <button class="home">← Back home</button>
+</main>
+<script>
+const c = document.querySelector("canvas"), digits = [...document.querySelectorAll(".num button")]
+const gl = c.getContext("webgl")
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+const rips = new Float32Array(96)
+for (let i = 2; i < 96; i += 3) rips[i] = -99
+let next = 0, time = 0, lx = 0, ly = 0
+function ripple(x, y) {
+  rips.set([x, innerHeight - y, time], next * 3)
+  next = (next + 1) % 32
+}
+addEventListener("pointerdown", e => ripple(e.clientX, e.clientY))
+addEventListener("pointermove", e => {
+  if (Math.hypot(e.clientX - lx, e.clientY - ly) < 16) return
+  lx = e.clientX; ly = e.clientY; ripple(lx, ly)
+})
+function burst(b) {
+  if (b.dataset.gone) return
+  const svg = b.firstElementChild, path = svg.querySelector("path")
+  const box = svg.getBoundingClientRect(), k = box.width / 100, len = path.getTotalLength()
+  ripple(box.x + box.width / 2, box.y + box.height / 2)
+  if (still) return
+  b.dataset.gone = 1; svg.style.visibility = "hidden"; bubbles()
+  for (let n = 0; n < 9; n++) {
+    const q = path.getPointAtLength(len * n / 9), size = (18 + Math.random() * 14) * k
+    const x = box.x + q.x * k, y = box.y + q.y * k
+    const dx = (q.x - 50) * k * 1.3 + (Math.random() - .5) * 40, dy = (q.y - 70) * k * .7
+    const e = document.createElement("i")
+    e.className = "drop"
+    e.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`
+    document.body.append(e)
+    e.animate([
+      { transform: "none" },
+      { transform: `translate(${dx}px,${dy - 70 * k}px) scale(1.25)`, offset: .45 },
+      { transform: `translate(${dx * 1.3}px,${dy + 20 * k}px) scale(.3)`, opacity: .3 }
+    ], { duration: 900 + Math.random() * 300, easing: "ease-in-out" }).onfinish = () => { ripple(x + dx * 1.3, y + dy); e.remove(); plop() }
+  }
+  setTimeout(() => {
+    svg.style.visibility = ""; delete b.dataset.gone
+    ripple(box.x + box.width / 2, box.y + box.height / 2)
+    b.animate([{ transform: "translateY(40px) scale(.5,.2)" }, { transform: "translateY(-40px) scale(.85,1.2)" }, { transform: "scale(1.15,.85)" }, { transform: "none" }], { duration: 800 })
+  }, 1400)
+}
+digits.forEach(b => b.addEventListener("click", () => burst(b)))
+
+const front = document.querySelector("main")
+const loop = (el, frames, duration, extra) => { if (!still) el.animate(frames, { duration, iterations: Infinity, direction: "alternate", easing: "ease-in-out", ...extra }) }
+function creature(svg, view, width, css) {
+  const e = document.createElement("i")
+  e.setAttribute("aria-hidden", "true")
+  e.style.cssText = `position:fixed;width:clamp(${width * .45}px,${width / 10}vw,${width}px);pointer-events:none;filter:drop-shadow(8px 18px 7px rgba(0,35,100,.4));${css}`
+  e.innerHTML = `<svg viewBox="${view}" style="display:block;width:100%;overflow:visible">${svg}</svg>`
+  front.before(e)
+  return e
+}
+function swim(e, right, y, time, offset) {
+  if (still) { e.style.left = `${offset % 85}%`; return }
+  const a = right ? -180 : innerWidth + 180, z = right ? innerWidth + 180 : -180
+  e.animate([0,1,2,3,4].map(n => ({ transform: `translate(${a + (z - a) * n / 4}px,${n % 2 ? y : -y}px) scaleX(${right ? 1 : -1})` })), { duration: time, iterations: Infinity, delay: -offset * 300 })
+}
+const colors = [["#ff7a1a","#ffd08a"],["#f4d21f","#fff3a0"],["#e8433f","#ffb0a0"],["#3b55d9","#8fd0ff"],["#8a9bb0","#e8f0f5"]]
+for (let n = 0; n < 12; n++) {
+  const [a, b] = colors[n % 5], w = 46 + (n * 17) % 60
+  const fish = creature(`<defs><linearGradient id="f${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path class="tail" d="M28 30L2 8Q12 30 2 52Z" fill="${a}"/>
+    <path d="M45 14Q60 -2 76 14M50 46Q58 60 70 46" fill="${a}"/>
+    <path d="M22 30C40 2 86 6 112 30C86 54 40 58 22 30Z" fill="url(#f${n})"/>
+    <path d="M82 16Q70 30 82 44" fill="none" stroke="#0004" stroke-width="2"/>
+    <path d="M70 32Q52 36 50 46Q66 46 76 36Z" fill="${a}" opacity=".8"/>
+    <circle cx="95" cy="25" r="5" fill="#fff"/><circle cx="96" cy="25" r="3" fill="#111"/>`, "0 0 116 60", w, `left:0;top:${4 + (n * 29) % 84}%`)
+  const tail = fish.querySelector(".tail")
+  tail.style.transformOrigin = "28px 30px"
+  loop(tail, [{ transform: "scaleX(1) rotate(-12deg)" }, { transform: "scaleX(.6) rotate(12deg)" }], 220 + n * 18)
+  swim(fish, n % 2, 10 + n * 2, 13000 + (n * 4100) % 15000, n * 7)
+}
+for (let n = 0; n < 4; n++) {
+  const legs = [-1,1].map(d => [0,1,2].map(k => `<path class="leg" d="M${60 + d * 26} ${48 + k * 7}q${d * 22} -8 ${d * 30} ${10 + k * 3}"/>`).join("")).join("")
+  const crab = creature(`<g fill="none" stroke="#c93a22" stroke-width="5" stroke-linecap="round">${legs}<path d="M36 40Q14 34 18 18M84 40Q106 34 102 18"/></g>
+    <path d="M18 22Q2 8 16 0L18 11L26 3Q34 18 18 22ZM102 22Q118 8 104 0L102 11L94 3Q86 18 102 22Z" fill="#e8502f"/>
+    <ellipse cx="60" cy="50" rx="32" ry="22" fill="#e8502f"/><ellipse cx="60" cy="44" rx="22" ry="10" fill="#ff8a5c" opacity=".7"/>
+    <path d="M50 32V22M70 32V22" stroke="#c93a22" stroke-width="4"/><circle cx="50" cy="21" r="5" fill="#111"/><circle cx="70" cy="21" r="5" fill="#111"/>`, "0 0 120 80", 58 + n * 9, `left:${5 + n * 26}%;bottom:${1 + (n % 2) * 6}%`)
+  crab.querySelectorAll(".leg").forEach((l, k) => loop(l, [{ transform: "translateY(-3px)" }, { transform: "translateY(3px)" }], 160, { delay: -(k % 2) * 160 }))
+  loop(crab, [{ transform: "translateX(-60px)" }, { transform: "translateX(60px)" }], 3800 + n * 900)
+}
+for (let n = 0; n < 3; n++) {
+  const arms = [18,32,48,62].map(x => `<path class="arm" d="M${x} 38q-10 18 0 32t0 34"/>`).join("")
+  const jelly = creature(`<g fill="none" stroke="#f6c4ff" stroke-width="3" stroke-linecap="round">${arms}</g><path d="M4 42C4 -10 76 -10 76 42Q58 34 40 42Q22 34 4 42Z" fill="#e59bff" opacity=".75"/>`, "0 0 80 108", 44 + n * 12, `left:${[7, 84, 72][n]}%;top:${[38, 22, 66][n]}%;opacity:.85`)
+  jelly.querySelectorAll(".arm").forEach((a, k) => { a.style.transformOrigin = "40px 38px"; loop(a, [{ transform: "skewX(-9deg)" }, { transform: "skewX(9deg)" }], 900 + k * 110) })
+  loop(jelly, [{ transform: "translateY(30px) scale(1.08,.92)" }, { transform: "translateY(-50px) scale(.94,1.08)" }], 2800 + n * 500)
+}
+for (const [x, y, c] of [[16, 8, "#ff9b3d"], [78, 4, "#f2607d"]])
+  creature(`<path d="M50 4L62 37L97 38L69 59L80 93L50 73L20 93L31 59L3 38L38 37Z" fill="${c}" stroke="${c}" stroke-width="8" stroke-linejoin="round"/>`, "0 0 100 100", 46, `left:${x}%;bottom:${y}%`)
+for (let n = 0; n < 2; n++) {
+  const turtle = creature(`<g fill="#5fae62"><path class="flip" d="M78 26Q92 -6 112 2Q102 18 92 34Z"/><path class="flip" d="M78 52Q92 84 112 76Q102 60 92 46Z"/><path d="M40 28L20 12Q26 30 40 36ZM40 50L20 66Q26 48 40 44Z"/><ellipse cx="112" cy="40" rx="17" ry="12"/></g><ellipse cx="66" cy="40" rx="38" ry="27" fill="#2f6b3c"/><path d="M52 26H80L92 40L80 54H52L40 40ZM52 26L42 18M80 26L90 18M52 54L42 62M80 54L90 62" fill="none" stroke="#9ccc65" stroke-width="2.5"/><circle cx="119" cy="36" r="2.5" fill="#111"/>`, "0 0 132 80", 110 + n * 30, `left:0;top:${18 + n * 52}%`)
+  turtle.querySelectorAll(".flip").forEach(f => { f.style.transformOrigin = "85px 40px"; loop(f, [{ transform: "rotate(-12deg)" }, { transform: "rotate(12deg)" }], 900) })
+  swim(turtle, n, 16, 32000 + n * 6000, 20 + n * 40)
+}
+for (const [n, body, belly, w] of [[0, "#6f8799", "#e6eef3", 180], [1, "#3f8fd0", "#d6f0ff", 140], [2, "#2b5f9e", "#cfe4f5", 250]]) {
+  const fin = n === 2 ? "" : `<path d="M70 24Q${n ? 82 : 80} -4 ${n ? 72 : 96} 24Z" fill="${body}"/>`
+  const big = creature(`<path class="tail" d="M30 36L2 10Q16 36 4 62Z" fill="${body}"/>${fin}<path d="M22 36C50 8 118 14 ${n === 1 ? "142 34L160 40L140 44" : "156 38"}C122 64 56 60 22 36Z" fill="${body}"/><path d="M40 42Q90 66 146 42Q94 52 40 42Z" fill="${belly}"/><path d="M88 46L72 68L106 50Z" fill="${body}"/><circle cx="132" cy="32" r="3" fill="#111"/>`, "0 0 162 72", w, `left:0;top:${[8, 56, 72][n]}%`)
+  const tail = big.querySelector(".tail")
+  tail.style.transformOrigin = "30px 36px"
+  loop(tail, [{ transform: "rotate(-10deg)" }, { transform: "rotate(10deg)" }], 500 + n * 150)
+  swim(big, n !== 1, n === 1 ? 40 : 12, [24000, 17000, 45000][n], 10 + n * 33)
+}
+for (let n = 0; n < 2; n++) {
+  const arms = [18, 30, 42, 54, 66, 78].map((x, k) => `<path class="arm" d="M${x} 52q${k < 3 ? -14 : 14} 18 0 30t${k < 3 ? -10 : 10} 24"/>`).join("")
+  const octo = creature(`<g fill="none" stroke="#d9578f" stroke-width="8" stroke-linecap="round">${arms}</g><path d="M14 58C4 -10 92 -10 82 58Q48 72 14 58Z" fill="#ee6fa4"/><g fill="#fff"><circle cx="36" cy="40" r="8"/><circle cx="60" cy="40" r="8"/></g><g fill="#111"><circle cx="37" cy="41" r="4"/><circle cx="59" cy="41" r="4"/></g>`, "0 0 96 112", 78 - n * 14, `left:${n ? 68 : 22}%;bottom:${n ? 16 : 9}%`)
+  octo.querySelectorAll(".arm").forEach((a, k) => { a.style.transformOrigin = "48px 52px"; loop(a, [{ transform: "rotate(-7deg)" }, { transform: "rotate(7deg)" }], 1000 + k * 130) })
+  loop(octo, [{ transform: "translate(-40px,10px)" }, { transform: "translate(40px,-30px)" }], 5000 + n * 1200)
+}
+for (let n = 0; n < 3; n++) {
+  const horse = creature(`<path d="M34 20Q52 26 46 48Q40 70 26 78Q14 88 24 96Q34 100 34 90" fill="none" stroke="#f2a62b" stroke-width="11" stroke-linecap="round"/><circle cx="32" cy="18" r="12" fill="#f2a62b"/><path d="M24 18L2 26L4 32L28 26ZM30 8L34 -2L40 10Z" fill="#f2a62b"/><path d="M46 40Q66 44 48 60Z" fill="#ffd27a"/><circle cx="30" cy="16" r="3" fill="#111"/>`, "0 0 64 104", 34 + n * 6, `left:${[3, 90, 58][n]}%;top:${[58, 46, 5][n]}%`)
+  loop(horse, [{ transform: "translateY(-22px) rotate(-8deg)" }, { transform: "translateY(22px) rotate(8deg)" }], 2200 + n * 400)
+}
+for (let n = 0; n < 14; n++) {
+  const mini = creature(`<path d="M10 10L0 2V18Z M8 10Q22 -2 40 10Q22 22 8 10Z" fill="#d9f7ff"/><circle cx="33" cy="9" r="2" fill="#123"/>`, "0 0 40 20", 22 + n % 3 * 4, `left:0;top:${(n < 7 ? 30 : 76) + (n * 13) % 11}%`)
+  swim(mini, n < 7, 8, 19000, (n < 7 ? 5 : 40) + (n % 7) * 1.3)
+}
+for (let n = 0; n < 2; n++) {
+  const ray = creature(`<path d="M50 40Q20 36 2 44" fill="none" stroke="#35506b" stroke-width="3"/><path class="wing" d="M48 40Q62 20 66 0Q92 20 126 34Q134 40 126 46Q92 60 66 80Q62 60 48 40Z" fill="#35506b"/><circle cx="116" cy="34" r="3" fill="#fff"/><circle cx="116" cy="46" r="3" fill="#fff"/>`, "0 0 134 80", 110 + n * 40, `left:0;top:${[42, 82][n]}%;opacity:.9`)
+  const wing = ray.querySelector(".wing")
+  wing.style.transformOrigin = "90px 40px"
+  loop(wing, [{ transform: "scaleY(1)" }, { transform: "scaleY(.6)" }], 1100 + n * 200)
+  swim(ray, n, 26, 29000 + n * 5000, 15 + n * 50)
+}
+for (let n = 0; n < 3; n++) {
+  const spikes = Array.from({ length: 14 }, (_, k) => `<path d="M40 40L${40 + 39 * Math.cos(k * .45)} ${40 + 39 * Math.sin(k * .45)}" stroke="#b8860b" stroke-width="3"/>`).join("")
+  const puffer = creature(`${spikes}<circle cx="40" cy="40" r="30" fill="#f6c945"/><path d="M16 52Q40 76 64 52Z" fill="#fff3c4"/><circle cx="54" cy="32" r="7" fill="#fff"/><circle cx="56" cy="32" r="4" fill="#111"/><circle cx="69" cy="46" r="4" fill="#d96c3a"/>`, "0 0 80 80", 40 + n * 8, `left:0;top:${[24, 63, 88][n]}%`)
+  loop(puffer.firstChild, [{ transform: "scale(.9)" }, { transform: "scale(1.12)" }], 1400 + n * 300)
+  swim(puffer, n % 2, 20, 26000 + n * 4000, 25 + n * 29)
+}
+for (let n = 0; n < 3; n++) {
+  const arms = [24, 32, 40, 48, 56].map(x => `<path class="arm" d="M${x} 62q-7 14 0 24t0 22"/>`).join("")
+  const squid = creature(`<g fill="none" stroke="#ff8f70" stroke-width="5" stroke-linecap="round">${arms}</g><path d="M40 0L70 28L56 30Q62 52 60 64H20Q18 52 24 30L10 28Z" fill="#ff8f70"/><circle cx="31" cy="52" r="5" fill="#111"/><circle cx="49" cy="52" r="5" fill="#111"/>`, "0 0 80 112", 40 + n * 7, `left:${[12, 80, 46][n]}%;top:${[12, 70, 80][n]}%`)
+  squid.querySelectorAll(".arm").forEach((a, k) => { a.style.transformOrigin = "40px 62px"; loop(a, [{ transform: "rotate(-9deg)" }, { transform: "rotate(9deg)" }], 700 + k * 90) })
+  loop(squid, [{ transform: "translateY(45px)" }, { transform: "translateY(-45px)" }], 3200 + n * 700)
+}
+const orca = creature(`<path class="tail" d="M30 36L2 14Q18 36 2 58Z" fill="#14202e"/><path d="M76 20Q78 -8 92 -4Q94 12 106 22Z" fill="#14202e"/><path d="M22 36C50 6 132 8 160 36C128 66 56 62 22 36Z" fill="#14202e"/><path d="M50 46Q100 66 152 44Q110 48 50 46Z" fill="#fff"/><ellipse cx="130" cy="28" rx="11" ry="5" fill="#fff"/><path d="M92 46L80 70L110 52Z" fill="#14202e"/>`, "0 0 162 72", 220, "left:0;top:34%")
+swim(orca, 0, 18, 30000, 62)
+for (let n = 0; n < 4; n++) {
+  const shrimp = creature(`<g fill="none" stroke="#ff9d84" stroke-linecap="round"><path d="M52 14Q34 -2 12 6M54 16Q40 4 22 16" stroke-width="1.5"/><path class="leg" d="M38 30l-4 12M46 30l-2 12M54 28v12" stroke-width="2.5"/></g><path d="M62 14C40 8 14 16 16 40L6 48L20 48L24 42C26 28 44 34 64 26Z" fill="#ff7f66"/><circle cx="56" cy="17" r="2.5" fill="#111"/>`, "0 0 70 52", 42, `left:0;top:${18 + n * 21}%`)
+  loop(shrimp.querySelector(".leg"), [{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }], 180)
+  swim(shrimp, 1, 14, 21000 + n * 2500, 8 + n * 19)
+}
+for (let n = 0; n < 2; n++) {
+  const lobster = creature(`<g fill="none" stroke="#a9231b" stroke-width="4" stroke-linecap="round"><path d="M46 40L20 30M46 54L20 66M58 40L52 20M58 56L52 76M72 40L72 20M72 56L72 76"/><path d="M98 42Q130 8 150 12M98 54Q130 88 150 84" stroke-width="2"/></g><path d="M40 36L8 26Q0 48 8 70L40 60Z" fill="#c9342a"/><ellipse cx="70" cy="48" rx="36" ry="16" fill="#d8402f"/><path d="M90 38L116 22Q138 12 140 28L124 28L136 36Q120 44 112 34ZM90 58L116 74Q138 84 140 68L124 68L136 60Q120 52 112 62Z" fill="#d8402f"/><circle cx="100" cy="42" r="3" fill="#111"/><circle cx="100" cy="54" r="3" fill="#111"/>`, "0 0 152 96", 100, `left:${n ? 58 : 30}%;bottom:${2 + n * 7}%`)
+  loop(lobster, [{ transform: "translateX(-45px)" }, { transform: "translateX(45px)" }], 6000 + n * 1500)
+}
+for (let n = 0; n < 2; n++) {
+  const snail = creature(`<path d="M10 50Q40 40 70 46L76 24M70 46L90 30" fill="none" stroke="#e8c39e" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="32" r="24" fill="#9a5b2f"/><path d="M40 32q8 0 6 8t-14 4t-6-18t20-12t20 18" fill="none" stroke="#f0d3a8" stroke-width="4"/>`, "0 0 96 58", 52, `left:${n ? 88 : 2}%;bottom:${n ? 12 : 15}%`)
+  loop(snail, [{ transform: "translateX(-18px)" }, { transform: "translateX(18px)" }], 11000 + n * 3000)
+}
+let audio, out, hiss, muted = false
+function unlock() {
+  if (audio) { audio.resume(); return }
+  const AC = window.AudioContext || window.webkitAudioContext
+  if (!AC) return
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback" } catch {}
+  audio = new AC()
+  audio.resume()
+  const limit = audio.createDynamicsCompressor(); limit.connect(audio.destination)
+  out = audio.createGain(); out.gain.value = muted ? 0 : 3; out.connect(limit)
+  hiss = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate)
+  const data = hiss.getChannelData(0)
+  let last = 0
+  for (let i = 0; i < data.length; i++) { last = (last + .04 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3 }
+  const water = audio.createBufferSource(), low = audio.createBiquadFilter(), level = audio.createGain()
+  const swell = audio.createOscillator(), depth = audio.createGain()
+  water.buffer = hiss; water.loop = true; low.type = "bandpass"; low.Q.value = .6; low.frequency.value = 900; level.gain.value = .16
+  swell.frequency.value = .18; depth.gain.value = 300; swell.connect(depth).connect(low.frequency)
+  water.connect(low).connect(level).connect(out); water.start(); swell.start()
+  setInterval(() => {
+    for (let i = 0; i < 3; i++) if (Math.random() < .55) tone(450 + Math.random() ** 2 * 1500, Math.random() * .1, .006 + Math.random() * .03, .03 + Math.random() * .05)
+    if (Math.random() < .04) tone(220 + Math.random() * 180, 0, .09, .13)
+  }, 90)
+}
+function tone(freq, delay, volume, length = .11) {
+  if (!audio || muted) return
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay
+  o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 2.4, t + length * .85)
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + length)
+  o.connect(g).connect(out); o.start(t); o.stop(t + length + .01)
+}
+function splash(volume) {
+  if (!audio || muted) return
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime
+  s.buffer = hiss; f.type = "bandpass"; f.Q.value = .8
+  f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(400, t + .35)
+  g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.001, t + .4)
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 2, .42)
+}
+function bubbles() {
+  splash(.5)
+  for (let i = 0; i < 14; i++) tone(180 + Math.random() * 420, i * .06 + Math.random() * .05, .16 + Math.random() * .16, .09 + Math.random() * .08)
+  for (let i = 0; i < 25; i++) tone(900 + Math.random() * 1400, .1 + Math.random() * .9, .02 + Math.random() * .04, .035)
+}
+function plop() { splash(.15); tone(500 + Math.random() * 600, 0, .1) }
+addEventListener("pointerdown", e => { unlock(); if (!e.target.closest("button")) { splash(.45); tone(420, .03, .16) } })
+addEventListener("click", unlock)
+addEventListener("keydown", unlock)
+const mute = document.createElement("button")
+mute.textContent = "Tap for sound"
+let started = false
+mute.style.cssText = "position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));padding:8px 14px;border-radius:99px;background:rgba(0,30,80,.45)"
+mute.addEventListener("click", () => {
+  unlock()
+  if (!audio) { mute.textContent = "Sound not supported"; return }
+  if (started) muted = !muted
+  started = true
+  out.gain.value = muted ? 0 : 3
+  mute.textContent = muted ? "Sound off" : "Sound on"
+  if (!muted) audio.resume().then(bubbles)
+})
+document.body.append(mute)
+if (gl) {
+  const shader = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"))
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec2 res;uniform float t,px;uniform vec3 r[32];
+float pc(vec2 p,float tm){p=mod(p,6.2831)-250.;vec2 i=p;float c=1.;
+ for(int n=0;n<4;n++){float k=tm*(1.-(3.5/float(n+1)));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));
+  c+=1./length(vec2(p.x/(sin(i.x+k)/.005),p.y/(cos(i.y+k)/.005)));}
+ c/=4.;c=1.17-pow(c,1.4);return clamp(pow(abs(c),8.),0.,2.);}
+void main(){
+  vec2 q=gl_FragCoord.xy/px, size=res/px, slope=vec2(0.);
+  for(int i=0;i<32;i++){
+    float age=t-r[i].z;if(age>2.2)continue;
+    vec2 d=q-r[i].xy;float len=length(d)+.001, x=len-age*170.;
+    slope+=d/len*cos(x*.42)*exp(-x*x/900.)*exp(-age*1.7)*min(1.,len/12.);
+  }
+  vec2 p=q+slope*16.;
+  vec3 col=mix(vec3(.04,.33,.72),vec3(.40,.87,.99),smoothstep(0.,1.,p.y/size.y));
+  vec2 c=p/max(size.x,size.y)*13.;
+  col+=vec3(.82,.98,1.)*(pc(c,t*.45)*.24+pc(c*1.9+1.7,t*.6)*.11);
+  col+=dot(slope,vec2(-.5,.8))*.16;
+  vec2 v=(q-size*.5)/size;col*=1.-dot(v,v)*.25;
+  gl_FragColor=vec4(col,1.);
+}`))
+  gl.linkProgram(prog)
+  if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.useProgram(prog)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    const u = n => gl.getUniformLocation(prog, n)
+    const res = u("res"), ut = u("t"), px = u("px"), ur = u("r")
+    const paint = () => { gl.uniform1f(ut, time); gl.uniform3fv(ur, rips); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+    const size = () => {
+      const d = Math.min(devicePixelRatio, 1.5)
+      c.width = innerWidth * d; c.height = innerHeight * d
+      gl.viewport(0, 0, c.width, c.height); gl.uniform1f(px, d); gl.uniform2f(res, c.width, c.height)
+      if (still) paint()
+    }
+    addEventListener("resize", size); size()
+    if (!still) requestAnimationFrame(function draw(now) {
+      time = now / 1000
+      if (Math.random() < .015) ripple(Math.random() * innerWidth, Math.random() * innerHeight)
+      paint()
+      requestAnimationFrame(draw)
+    })
+  }
+}
+</script>
+</body>
+</html>
